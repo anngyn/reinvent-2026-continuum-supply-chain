@@ -1,0 +1,16 @@
+version: 0.2
+# Install dependencies through the Continuum supply chain CLI, fail-closed.
+# APP_DIR is "good" or "bad"; the bad project depends on a package our policy blocks.
+env:
+  variables:
+    APP_DIR: good
+    CSCF_FAIL_CLOSED: "1"
+phases:
+  install:
+    commands:
+      - pip install --quiet aws-continuum-supply-chain-firewall==1.0.2
+      - cscf --version
+  build:
+    commands:
+      - cd "$APP_DIR"
+      - start=$(date +%s); cscf npm ci --no-audit --no-fund; rc=$?; echo "cscf exit=$rc in $(( $(date +%s) - start ))s"; exit $rc

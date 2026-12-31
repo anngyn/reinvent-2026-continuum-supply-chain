@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "PackageDecisionsOnly", "Effect": "Allow",
+      "Action": "continuum:CreatePackageDecision", "Resource": "*" },
+    { "Sid": "ReadSource", "Effect": "Allow", "Action": ["s3:GetObject", "s3:GetObjectVersion"],
+      "Resource": "arn:aws:s3:::wscon-tm-src-<ACCOUNT_ID>/ci/*" },
+    { "Sid": "BuildLogs", "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:<ACCOUNT_ID>:log-group:/aws/codebuild/wscon-install-gate*" }
+  ]
+}
