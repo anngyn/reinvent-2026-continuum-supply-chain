@@ -1,0 +1,13 @@
+# require-cscf.sh against 12 shell commands (2026-12-31 11:53 UTC). exit 2 = denied, 0 = allowed
+npm install axios                                exit=2  Blocked: package installs must go through the Continuum CLI. Run: cscf npm install axios
+cscf npm install axios                           exit=0  
+npx -y @modelcontextprotocol/server-everything   exit=2  Blocked: package installs must go through the Continuum CLI. Run: cscf npx -y @modelcontextprotocol/server-everything
+pip install requests                             exit=2  Blocked: package installs must go through the Continuum CLI. Run: cscf pip install requests
+python3 -m pip install requests                  exit=2  Blocked: package installs must go through the Continuum CLI. Run: cscf python3 -m pip install requests
+uv add requests                                  exit=2  Blocked: cscf can't check installs from 'uv'. Use npm or pip through cscf, for example: cscf npm install <pkg>
+pnpm add left-pad                                exit=2  Blocked: cscf can't check installs from 'pnpm'. Use npm or pip through cscf, for example: cscf npm install <pkg>
+ls -la && git status                             exit=0  
+echo npm install is fine in a string             exit=0  
+cd app && npm ci                                 exit=2  Blocked: package installs must go through the Continuum CLI. Run: cscf npm ci
+CSCF_FAIL_CLOSED=1 cscf npm ci                   exit=0  
+yarn add ms                                      exit=2  Blocked: cscf can't check installs from 'yarn'. Use npm or pip through cscf, for example: cscf npm install <pkg>

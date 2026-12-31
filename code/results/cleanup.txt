@@ -1,0 +1,85 @@
+# Clean-up run, 2026-12-31, us-east-1 (output of the commands on the Clean up page)
+### 2026-12-31T11:45:55Z supply chain policy
+deleted
+aws: [ERROR]: An error occurred (ResourceNotFoundException) when calling the GetSupplyChainPolicy operation: Policy '0478cfd413ef479396b4e37d6f62fa7b' was not found.
+aws-malicious-package-baseline	None
+### 2026-12-31T11:46:00Z codebuild project + log group
+deleted
+{
+    "projects": 0,
+    "notFound": [
+        "wscon-install-gate"
+    ]
+}
+{
+    "builds": 2,
+    "notFound": []
+}
+deleted
+log groups left: []
+### 2026-12-31T11:46:49Z build records (they survive delete-project)
+{
+    "deleted": [
+        "arn:aws:codebuild:us-east-1:<ACCOUNT_ID>:build/wscon-install-gate:60c4fc92-fa03-4b81-97af-ec500b42ca5d",
+        "arn:aws:codebuild:us-east-1:<ACCOUNT_ID>:build/wscon-install-gate:15ab151e-84ad-44db-a18d-0ba71f13c710"
+    ],
+    "notDeleted": []
+}
+{
+    "builds": 0,
+    "notFound": [
+        "wscon-install-gate:60c4fc92-fa03-4b81-97af-ec500b42ca5d",
+        "wscon-install-gate:15ab151e-84ad-44db-a18d-0ba71f13c710"
+    ]
+}
+### 2026-12-31T11:47:02Z security agent threat model + agent space + log group
+{
+    "deleted": [
+        "tm-406d6df2-ae23-4a4c-a066-ae4561c1ab9f"
+    ],
+    "failed": []
+}
+{
+    "agentSpaceId": "as-3231b68f-713f-4e83-9cd5-cbbe54b3ebe1"
+}
+{
+    "found": 0,
+    "notFound": [
+        "as-3231b68f-713f-4e83-9cd5-cbbe54b3ebe1"
+    ]
+}
+agent spaces left: []
+deleted
+log groups left: []
+### 2026-12-31T11:47:20Z S3 bucket
+delete: s3://wscon-tm-src-<ACCOUNT_ID>/source/fraud-agent-src.zip
+delete: s3://wscon-tm-src-<ACCOUNT_ID>/ci/pipeline.zip
+delete: s3://wscon-tm-src-<ACCOUNT_ID>/docs/fraud-agent-design.md
+remove_bucket: wscon-tm-src-<ACCOUNT_ID>
+aws: [ERROR]: An error occurred (404) when calling the HeadBucket operation: Not Found
+wscon buckets left: []
+### 2026-12-31T11:48:20Z IAM roles
+deleted wscon-codebuild-role
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetRole operation: The role with name wscon-codebuild-role cannot be found.
+deleted wscon-securityagent-role
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetRole operation: The role with name wscon-securityagent-role cannot be found.
+deleted wscon-continuum-pentest-role
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetRole operation: The role with name wscon-continuum-pentest-role cannot be found.
+wscon roles left: []
+### package evaluations in account (list-package-decisions): 586, first 2026-12-31 10:12:09.205000+00:00, last 2026-12-31 11:49:15.885000+00:00
+list price at $0.0004 each: $0.2344
+Counter({'ALLOW': 559, 'DENY': 27})
+### 2026-12-31T11:49:52Z local
+removed ~/.cscf (empty)
+rmdir: /Users/anngyn/Library/Application Support/kiro-cli/knowledge_bases/wscon-guarded_522b8a5ad4b4878f: Directory not empty
+0
+ls: /Users/anngyn/.cscf: No such file or directory
+cscf not on PATH
+removed empty Kiro knowledge base folder for wscon-guarded (it held one empty models/ folder)
+ls: /Users/anngyn/Library/Application Support/kiro-cli/knowledge_bases/wscon-guarded_522b8a5ad4b4878f: No such file or directory
+### 2026-12-31T11:50:17Z final sweep
+us-east-1 tagged project=wscon: []
+us-west-2 tagged project=wscon: []
+us-east-2 tagged project=wscon: []
+log groups named *wscon*: []
+continuum environments: []

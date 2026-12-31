@@ -1,0 +1,79 @@
+{
+  "id": "0478cfd413ef479396b4e37d6f62fa7b",
+  "arn": "arn:aws:continuum:us-east-1:<ACCOUNT_ID>:supply-chain-policy/0478cfd413ef479396b4e37d6f62fa7b",
+  "policy": {
+    "name": "wscon-agent-installs",
+    "description": "Workshop policy: watch critical advisories and KEV, block one package by name",
+    "rules": [
+      {
+        "ruleId": "critical-advisory",
+        "enforcementMode": "AUDIT",
+        "denyWhen": {
+          "allOf": [
+            {
+              "signal": "INSPECTOR_SEVERITY",
+              "operator": "AT_LEAST",
+              "value": {
+                "severity": "CRITICAL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "ruleId": "known-exploited",
+        "enforcementMode": "AUDIT",
+        "denyWhen": {
+          "allOf": [
+            {
+              "signal": "KEV",
+              "operator": "PRESENT"
+            }
+          ]
+        }
+      },
+      {
+        "ruleId": "no-left-pad",
+        "enforcementMode": "ENFORCE",
+        "denyWhen": {
+          "allOf": [
+            {
+              "signal": "PACKAGE_IDENTITY",
+              "operator": "MATCHES",
+              "value": {
+                "packageIdentity": {
+                  "ecosystem": "npm",
+                  "name": "left-pad"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "ruleId": "no-everything-mcp",
+        "enforcementMode": "ENFORCE",
+        "denyWhen": {
+          "allOf": [
+            {
+              "signal": "PACKAGE_IDENTITY",
+              "operator": "MATCHES",
+              "value": {
+                "packageIdentity": {
+                  "ecosystem": "npm",
+                  "name": "@modelcontextprotocol/server-everything"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "createdAt": "2026-12-31T10:14:47.366000+00:00",
+  "updatedAt": "2026-12-31T10:19:45.138000+00:00",
+  "tags": {
+    "Value": "wscon",
+    "Key": "project"
+  }
+}
