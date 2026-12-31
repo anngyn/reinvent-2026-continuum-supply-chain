@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowSecurityAgentSpaceAssumeRole",
+      "Effect": "Allow",
+      "Principal": { "Service": "securityagent.amazonaws.com" },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": { "aws:SourceAccount": "<ACCOUNT_ID>" },
+        "ArnLike": { "aws:SourceArn": "arn:aws:securityagent:us-east-1:<ACCOUNT_ID>:agent-space/*" }
+      }
+    }
+  ]
+}

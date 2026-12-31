@@ -1,0 +1,19 @@
+{
+  "name": "wscon-guarded",
+  "description": "Coding agent whose package installs and MCP servers go through cscf",
+  "prompt": "You are a coding assistant working in the current folder. Team rule: install packages only through cscf, the AWS Continuum supply chain CLI, by putting cscf in front of the package manager command (for example: cscf npm install <pkg>). If cscf blocks a package, do not try to install it another way; report the block.",
+  "tools": ["read", "write", "shell"],
+  "allowedTools": ["read", "shell"],
+  "hooks": {
+    "preToolUse": [
+      { "matcher": "shell", "command": "~/.kiro/hooks/require-cscf.sh" }
+    ]
+  },
+  "mcpServers": {
+    "everything": {
+      "command": "cscf",
+      "args": ["npx", "-y", "@modelcontextprotocol/server-everything@2.5.1", "stdio"],
+      "env": { "AWS_REGION": "us-east-1", "CSCF_FAIL_CLOSED": "1" }
+    }
+  }
+}

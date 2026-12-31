@@ -1,0 +1,542 @@
+[
+  {
+    "threatId": "t-c6776cba-7128-4e39-ba40-70335ba8d4d9",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Shared-identity actions unattributable without submitter or statement logging",
+    "statement": "Any principal acting through a shared identity \u2014 the AgentExecutionRole used by the fraud_investigator, report_helper and backfill writers, the admin operator path, or the CI and coding-agent role sessions with caller-chosen session names \u2014 can perform and later deny consequential actions such as filing a case object with no submitter identity or session linkage, triggering a verdict, refund or freeze, or running branch DDL, privilege changes, branch deletion and teardown with no statement or session logging, which leads to outcomes that cannot be tied to the alert, pull request, workload or operator that caused them, negatively impacting case report objects, branch-owner attribution records and CloudTrail session audit records.",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "threatSource": "Any principal acting through a shared identity \u2014 the AgentExecutionRole used by the fraud_investigator runtime, report_helper and the scheduled backfill, the admin operator path, or the CI / coding-agent role sessions with caller-chosen session names",
+    "prerequisites": "The shared role or ambient CLI/CI profile is inherently held by every workload and operator in the workshop account, and the session name is caller-chosen, so no additional access is needed beyond invoking the runtime or the lab tooling",
+    "threatAction": "perform and later deny consequential actions \u2014 filing a case object whose `{card_id, verdict, summary}` body carries no submitter identity, signature over the alert or session linkage, triggering a verdict/refund/freeze, or running branch DDL, GRANT/ALTER OWNER/DELETE and rds:DeleteBranch and teardown hops under a reused session name while no SQL statement, SSM session or teardown inventory logging is configured",
+    "threatImpact": "investigative outcomes, money-moving card actions, schema mutations and resource destruction cannot be tied back to the alert, pull request, workload or human operator that caused them, and writes cannot be distinguished between fraud_investigator, report_helper, the backfill job and the operator path",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "AWS CloudTrail",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "REPUDIATION"
+    ],
+    "recommendation": "Persist an immutable submitter attribution record \u2014 session/workload identity, onBehalfOf.subject and alert reference \u2014 inside every case object and emit it alongside enabled Postgres statement logging, SSM session logging and a teardown inventory so each write and DDL action is bound to a distinct, non-reusable principal and session rather than the shared AgentExecutionRole or branch role.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.795203+00:00",
+    "updatedAt": "2026-12-31 10:59:49.835465+00:00"
+  },
+  {
+    "threatId": "t-9215987c-9756-4cdf-8dc4-236d2b473d99",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Unrated shared analytical capacity exhaustion via amplifying fan-out",
+    "statement": "Any principal permitted to invoke the PUBLIC-mode agent runtime, submit Athena queries, open watched pull requests, or reach the Aurora writer from the bastion, given undocumented DPU limits and an ungated CreateBranch permission, can drive amplifying work against shared capacity through concurrent probe fan-out, long-running statements, bulk generate_series inserts and repeated branch creation, which leads to probes exceeding their 60s deadline, hung polling loops, failed branch creation and degraded parent throughput, negatively impacting the fraud-agent-wg workgroup, the aurora-parent-cluster and the investigations depending on them.",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "threatSource": "Any principal permitted to invoke the PUBLIC-mode agent runtime, submit Athena queries in the lab account, open pull requests the CI workflow watches, or reach the Aurora writer from the bastion",
+    "prerequisites": "Invoke permission on the PUBLIC-mode runtime ARN (granted to any AWS principal in the account), contributor rights on the watched repository, or bastion access with the master credential \u2014 combined with undocumented DPU limits and an ungated CreateBranch permission",
+    "threatAction": "drive amplifying work against shared capacity \u2014 submitting high volumes of long alerts that each fan out three concurrent StartQueryExecution probes (including the cross-card shared_devices self-join over the 2M-row Iceberg table), flooding fraud-agent-wg with long-running statements, re-issuing bulk 2,000,000-row generate_series inserts, or triggering repeated PR events that each materialise a copy-on-write Aurora branch with heavy index builds",
+    "threatImpact": "the DPU-capped workgroup saturates so probes exceed the 60s deadline and the polling loop hangs or returns timeouts, branch creation fails while parent-cluster throughput degrades, and scan plus inference spend escalates",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "Athena DuckDB workgroup fraud-agent-wg",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "DENIAL_OF_SERVICE"
+    ],
+    "recommendation": "Apply per-principal rate limiting and concurrency quotas on invoke_agent_runtime plus Athena workgroup DPU/query-concurrency limits and a cap on CI-triggered Aurora branch creation, rather than leaving these paths ungated.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.717419+00:00",
+    "updatedAt": "2026-12-31 10:59:49.751232+00:00"
+  },
+  {
+    "threatId": "t-bd099b60-2451-4b43-b0ea-8272c25b18c8",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Coding-agent context exfiltration of case data and ambient credentials",
+    "statement": "The third-party coding agent CLI, or an attacker who gets injected instructions into its context, given that it runs with coding-agent role credentials in its ambient environment and can read files and run shell commands, can move privileged material out of the account by placing cloned fraud_cases rows into the model context or echoing the ambient credentials, which leads to production-shaped card and verdict data leaving the account and an external party holding full branch-owner authority, negatively impacting cloned fraud_cases data and the coding-agent role session credentials.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "The third-party coding agent CLI and its model-provider backend, or an attacker who gets injected instructions into the agent's context",
+    "prerequisites": "the agent runs with coding-agent role credentials present in its ambient environment and can read files and run shell commands",
+    "threatAction": "move privileged material out of the account through the agent \u2014 placing cloned fraud_cases rows returned by verification SELECTs into the model context or transcript sent to an external inference endpoint, or being induced by injected instructions to read and echo the ambient role credentials from environment variables or the shared credentials file",
+    "threatImpact": "production-shaped card and verdict data leaves the account with no workspace-controlled retention, and an external party gains full branch-owner authority including rds-db:connect on dbuser:br-*/*",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "Coding-agent role session credentials",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "INFORMATION_DISCLOSURE"
+    ],
+    "recommendation": "Run the coding agent with short-lived, branch-scoped credentials delivered outside its readable environment and redact/mask fraud_cases columns in any query output that can enter the model context.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.637724+00:00",
+    "updatedAt": "2026-12-31 10:59:49.675167+00:00"
+  },
+  {
+    "threatId": "t-d2996363-9679-4785-851c-aa7dca000c41",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Credential harvesting from shared bastion and session records",
+    "statement": "A second operator or process on the shared in-VPC psql host, or any principal with read access to the Session Manager session record, given that the bastion persists past the module and no session logging or credential hygiene is configured, can harvest the master password, PGPASSWORD exports or replayable IAM auth tokens from the shared session surface, which leads to superuser-class DDL authority on fraud-cases and read access to branch fraud_cases copies without the branch-owner-conditioned permission, negatively impacting the master user credentials, IAM auth tokens and fraud_cases data.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "A second operator or process on the in-VPC psql host, or any principal with read access to the Session Manager session record",
+    "prerequisites": "the bastion persists past the module and no workspace file configures session logging or credential hygiene, so the master password and IAM auth tokens stay on a shared surface",
+    "threatAction": "harvest credential material from the shared session surface \u2014 recovering the master password from the recorded or relayed terminal stream, reading ~/.psql_history, shell history, a PGPASSWORD export or pgpass file, or lifting a generated IAM auth token from the process environment and replaying it against a branch endpoint before expiry",
+    "threatImpact": "superuser-class DDL authority on fraud-cases and every branch cloned from it, or ownership-level DDL and read rights on a branch's fraud_cases table without ever holding the branch-owner-conditioned IAM permission",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "master user credentials",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "INFORMATION_DISCLOSURE"
+    ],
+    "recommendation": "Retrieve the master credential from Secrets Manager into a short-lived IAM auth flow instead of the terminal, enable Session Manager session logging with KMS encryption, and destroy the bastion at the end of the module.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.556997+00:00",
+    "updatedAt": "2026-12-31 10:59:49.598049+00:00"
+  },
+  {
+    "threatId": "t-80432b02-3f07-42b1-9098-69ed169e35d3",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Branch-owner tag isolation bypass via caller-chosen session identity",
+    "statement": "An actor able to assume the shared CI or coding-agent role with a chosen RoleSessionName, given that ${aws:userid} embeds a caller-supplied session name and the policy's Denies cover only tag mutation, can satisfy another owner's branch-owner tag condition and then delete, enumerate, read and over-privilege branches they did not create, which leads to collapse of the only isolation between the CI and coder principals and exposure of production-shaped fraud_cases clones, negatively impacting the branch-owner tag, branch clones of fraud_cases and the migrator role grants.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "An actor able to assume the shared CI or coding-agent role with a chosen RoleSessionName, including a second participant or a concurrent agent run",
+    "prerequisites": "${aws:userid} is role-id plus a caller-supplied session name with no workspace control over it, and the policy's Denies cover only AddTags/RemoveTags",
+    "threatAction": "reproduce another owner's identity string or plant a chosen branch-owner tag at create time so the tag condition evaluates true, then exercise cross-owner rds:DeleteBranch, tag mutation, describe-branches enumeration and rds-db:connect as `migrator` to read copied card_id/verdict/summary rows \u2014 and, once connected, use CREATE on schema public plus fraud_cases ownership to create or replace objects or reassign ownership beyond the intended migration",
+    "threatImpact": "the only isolation between CI and coder principals collapses: branches the attacker never created are deletable, enumerable and readable, production-shaped fraud case data in clones is exposed, and in-branch objects outside the migration envelope persist for later modules",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "branch-owner tag",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "SPOOFING"
+    ],
+    "recommendation": "Bind branch ownership to a server-side attribute instead of the caller-chosen session name (separate roles per principal with aws:PrincipalTag conditions), deny CreateBranch with caller-supplied branch-owner tags, scope DescribeBranches by tag, and reduce the migrator role to the specific DDL the migration needs.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.470008+00:00",
+    "updatedAt": "2026-12-31 10:59:49.513969+00:00"
+  },
+  {
+    "threatId": "t-b476e880-65af-4b46-99fe-05f0c60d1d44",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Probe data-source tampering via Iceberg location and manifest rewrite",
+    "statement": "A principal with write access to the Iceberg data prefix or holding the operator CLI identity, given that no bucket policy constrains that prefix and the table location is a hand-substituted placeholder, can redirect or rewrite the probe data source by re-registering the table at an attacker-controlled location or replacing data and manifest objects, which leads to the agent's probes returning fabricated findings treated as authoritative evidence, negatively impacting the synthetic transaction dataset and the Glue catalog metadata for fraud_lab.transactions.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "A principal with write access to the Iceberg data prefix, or one holding the operator CLI identity used to register the table",
+    "prerequisites": "no bucket policy constrains the transactions prefix and the table location is a hand-substituted placeholder in the load script",
+    "threatAction": "redirect or rewrite the probe data source \u2014 re-registering fraud_lab.transactions at an attacker-controlled location, or writing/replacing Iceberg data and manifest objects to seed extra shared-device and country rows or delete the seeded card-00042 pattern",
+    "threatImpact": "the agent's velocity, country-spread and shared-device probes return fabricated findings that the LLM treats as authoritative evidence, with no verification stage between load and probe answers",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "Athena DuckDB workgroup fraud-agent-wg \u2192 Iceberg data bucket fraud-lab-data",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "TAMPERING"
+    ],
+    "recommendation": "Constrain the transactions prefix with a bucket policy limiting writes to the loader identity and pin the Glue table location, verifying row counts and the seeded fraud pattern before probes consume the table.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.389533+00:00",
+    "updatedAt": "2026-12-31 10:59:49.426137+00:00"
+  },
+  {
+    "threatId": "t-512c2698-8d4d-4990-b7f4-689d54e7dc61",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Silent teardown failures leave standing privileged identity and residual data",
+    "statement": "Any principal retaining a trust path to AgentExecutionRole or read access to the Greenlight results bucket, given that the teardown script's run() wrapper suppresses delete failures and still exits 0, can continue using the surviving role and read residual branch and policy-evaluation data after teardown is reported complete, which leads to a standing privileged identity and retained fraud and card-authorization data persisting unowned, negatively impacting the AgentExecutionRole, owner-tagged Aurora branches and Greenlight results bucket contents.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "Any principal retaining a trust path to AgentExecutionRole or read access to the Greenlight results bucket after the workshop ends",
+    "prerequisites": "the teardown script's run() wrapper suppresses delete failures and the script still exits 0, so surviving roles, branches and buckets are reported as removed",
+    "threatAction": "continue using the surviving AgentExecutionRole and its inline fraud-agent policy for Bedrock inference, Athena/Glue reads and s3:PutObject to the cases prefix, read Greenlight policy-evaluation results and their object versions, or connect to owner-tagged Aurora branches whose delete-branch was denied",
+    "threatImpact": "a standing privileged identity and residual fraud-case, branch and card-authorization data persist unowned in an account nobody is monitoring",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "Cleanup teardown script",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "ELEVATION_OF_PRIVILEGE"
+    ],
+    "recommendation": "Make the teardown script fail closed \u2014 propagate each delete's exit status, re-verify every resource is absent, and exit non-zero with an outstanding-resource list rather than suppressing errors.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.312582+00:00",
+    "updatedAt": "2026-12-31 10:59:49.348322+00:00"
+  },
+  {
+    "threatId": "t-9564e377-7ceb-48f4-91ed-c1b526eeb084",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Unguarded destructive lifecycle calls against in-use lab resources",
+    "statement": "Anyone executing the teardown CLI in the operator's shell, a holder of a lab identity, or the coding agent issuing a hallucinated cleanup, given that the shell already carries ambient AWS credentials and no confirmation, dry-run, account check or retained snapshot gates the script, can invoke the destructive lifecycle hops the lab permits against resources still in use or in another account, which leads to irreversible loss of case reports, transactions data, the fraud_cases schema and in-flight branches, negatively impacting the lab's buckets, Aurora cluster and Glue catalog metadata.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "Anyone executing the teardown CLI in the operator's shell, a holder of a lab identity, or the coding agent issuing a hallucinated cleanup",
+    "prerequisites": "the shell already carries the ambient AWS credentials every teardown call is signed with, and no confirmation, dry-run, account check or retained snapshot gates the script",
+    "threatAction": "invoke the destructive lifecycle hops the lab permits \u2014 recursive `aws s3 rb --force` on the data and cases buckets, `delete-db-cluster --skip-final-snapshot` on fraud-cases, `glue delete-database --name fraud_lab`, or `rds delete-branch` against a branch mid-migration \u2014 including against same-named resources in whatever account AWS_PROFILE happens to resolve to, since $ACCOUNT_ID is interpolated without verification",
+    "threatImpact": "irreversible loss of case-report verdict JSON, Iceberg transactions data, the seeded fraud_cases schema and in-flight branch clones, plus destructive deletes landing on resources the workshop never created",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "Cleanup teardown script \u2192 Aurora fraud-cases cluster and owner-tagged branches",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "DENIAL_OF_SERVICE"
+    ],
+    "recommendation": "Gate the teardown script behind an explicit account-ID assertion and typed confirmation per destructive hop, and require final snapshots plus a printed resource inventory before any force-delete.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.240723+00:00",
+    "updatedAt": "2026-12-31 10:59:49.274388+00:00"
+  },
+  {
+    "threatId": "t-4db99bd4-2b34-4dd8-a5d2-b37ca102ac9d",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Operator admin credential compromise grants full lab authority",
+    "statement": "An external attacker who obtains the workshop operator's long-lived ambient AWS CLI credentials, which the README mandates and the lab scripts read from the shell, can act with full lab authority \u2014 writing case objects outside every bucket-policy Deny, replaying Athena statements and retrieving the master user secret over Session Manager \u2014 which leads to forged reports and arbitrary catalog and schema changes indistinguishable from the legitimate provisioning run, negatively impacting the operator credentials and every resource they provision.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "An external attacker who obtains the workshop operator's ambient AWS CLI credentials or console session",
+    "prerequisites": "The README requires a long-lived admin profile that no workspace file scopes or rotates, and the lab scripts pick it up from the shell, so any shell or workstation compromise yields it",
+    "threatAction": "act with full lab authority under the operator identity \u2014 SigV4-signing s3:PutObject into the case bucket as a principal outside every bucket-policy Deny, replaying athena start-query-execution against fraud-agent-wg with chosen statements, or starting a Session Manager session on the psql bastion to retrieve the managed master user secret and run arbitrary DDL",
+    "threatImpact": "forged case reports, arbitrary catalog DDL/DML and parent-cluster schema changes are placed under a trusted identity, indistinguishable from the legitimate provisioning run",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "admin-operator",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "SPOOFING"
+    ],
+    "recommendation": "Replace the long-lived admin profile with short-lived scoped session credentials for the lab modules and add the operator principal to the case-bucket Deny conditions so admin credentials alone cannot forge case reports.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.168717+00:00",
+    "updatedAt": "2026-12-31 10:59:49.201691+00:00"
+  },
+  {
+    "threatId": "t-aee37155-de79-4c3f-ae3d-04fc6d1445b7",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Unreviewed SQL executed as table owner or master user",
+    "statement": "Anyone able to modify the SQL the workshop pastes or that the coding agent composes can append or replace statements that execute verbatim as master user or the table-owning migrator, which leads to unreviewed schema, grant and row changes propagating into every cloned branch and into the promoted migration, negatively impacting the fraud_cases schema, migrator role grants and the loaded transactions dataset.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "Anyone who can modify the SQL the workshop pastes or feeds to psql \u2014 a fork/PR contributor, an edited local copy, or the LLM coding agent composing statements itself",
+    "prerequisites": "load.sql, schema.sql and pr-128-migration.sql reach the session with no parsing, allowlist or review gate, and run_sql.sh interpolates its $1 argument unparsed into a master-user or migrator session",
+    "threatAction": "append or replace statements that execute verbatim with ownership or superuser rights \u2014 extra INSERTs or DDL against other databases via the unparsed interpolation, DROP/ALTER of fraud_cases or removal of the risk_score CHECK in the PR migration, an additional CREATE USER with rds_iam, or a changed ALTER TABLE ... OWNER target",
+    "threatImpact": "unreviewed schema and row changes execute as owner, and because branches copy the parent at creation an injected in-database principal or reshaped table propagates to every branch and into the migration promoted onward",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "psql-bastion \u2192 aurora-branch",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "TAMPERING"
+    ],
+    "recommendation": "Require reviewed, checksum-pinned migration files and parameterised or allowlisted statement execution in run_sql.sh rather than passing arbitrary SQL text into owner or master-user sessions.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.087264+00:00",
+    "updatedAt": "2026-12-31 10:59:49.124233+00:00"
+  },
+  {
+    "threatId": "t-be372c4f-4939-4e64-a765-005d4217c217",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Out-of-order teardown removes identity needed for case writes",
+    "statement": "The admin operator running teardown out of module order, or containing a misbehaving backfill job, can delete the workload identity provider and template while runtimes are live or revoke the shared execution role, which leads to all case-report writes being denied by the bucket-policy denies and investigations silently failing to persist, negatively impacting the case-report write path.",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "threatSource": "The admin operator running the teardown script out of module order, or an operator containing a misbehaving backfill job",
+    "prerequisites": "Operator holds admin authority over the workload identity provider, template and execution role and the teardown CLI reverses resources with no ordering guard",
+    "threatAction": "delete workload-identity-provider/fraud-lab and the fraud-runtimes template while the fraud_investigator runtime is still live so sessions arrive with no aws:OriginIdentity context, or revoke/deny AgentExecutionRole to stop bulk or malformed backfill PutObject activity",
+    "threatImpact": "every subsequent file_case_report put_object is denied by the explicit bucket-policy denies and the governed flow silently loses its ability to persist investigations until a separate identity is provisioned",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "AgentExecutionRole",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "DENIAL_OF_SERVICE"
+    ],
+    "recommendation": "Enforce dependency ordering in the teardown CLI so runtimes are deleted before the workload identity provider and template, and fail loudly rather than silently on denied case-report writes.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:49.013532+00:00",
+    "updatedAt": "2026-12-31 10:59:49.044675+00:00"
+  },
+  {
+    "threatId": "t-ae0b0e14-d44f-42d2-bde8-478408a8ced3",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Fraud case and governance artifacts readable outside agent path",
+    "statement": "An attacker holding the admin profile credentials or any lab-account principal with read on the case and results buckets can List and Get every case report and per-run proof artifact, and can harvest the raw AccessDenied text from report_helper, which leads to disclosure of investigation findings, cited transaction detail and the agent's full authorization and tool surface, negatively impacting case report objects and the governance proof artifacts.",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "threatSource": "An attacker holding the admin AWS profile credentials, the operator acting outside the agent path, or any additional lab-account principal that gains read on the results bucket",
+    "prerequisites": "The case-bucket policy's identity-scoped statements are evaluated only against AgentExecutionRole and no KMS key policy restricts decryption; the greenlight results bucket has no comparable identity scoping",
+    "threatAction": "List and Get the stored investigative and governance artifacts as an unconstrained principal \u2014 every object under cases/*, the versioned per-run proof and replay objects embedding candidate policy text and full cards___* call/response shapes including rejected rounds \u2014 or invoke report_helper and harvest the raw AccessDenied text exposing the bucket name, key layout and denial logic",
+    "threatImpact": "the full set of fraud case reports and the complete authorization and tool surface (thresholds, approval conditions, temporal windows, key layout) is disclosed to someone planning to operate against the agent",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "case report objects",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "INFORMATION_DISCLOSURE"
+    ],
+    "recommendation": "Scope read on the case and results buckets to the agent and named operator principals with a restrictive KMS key policy, and sanitise runtime error responses so bucket names, keys and denial reasons are not returned to callers.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.933517+00:00",
+    "updatedAt": "2026-12-31 10:59:48.974142+00:00"
+  },
+  {
+    "threatId": "t-95fb3f46-b9f3-46ba-a352-9fb1626b24c0",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Case-bucket origin-identity control bypassed or impersonated",
+    "statement": "A lab-account principal able to create runtimes or mint attestations, or any holder of the shared role and admin credentials, can obtain a subject matching the fraud_investigator pattern or write outside the origin-identity conditions entirely, which leads to case records indistinguishable from governed agent output and silent replacement of filed investigative records, negatively impacting case report objects and the origin-identity authorization attribute.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "A lab-account principal able to create runtimes or workload-identity templates, an actor able to mint or replay a provider-signed attestation, the scheduled backfill job holding the shared role's credentials, or an admin-operator identity",
+    "prerequisites": "Every case-bucket allow statement keys only on role/AgentExecutionRole, which the backfill job and co-roled runtimes already hold; runtime/template creation authority in the lab account is sufficient to produce a matching subject",
+    "threatAction": "obtain or sidestep the investigator origin identity \u2014 deploying a runtime named fraud_investigator against the same identity template and execution role so the platform stamps a subject satisfying AllowFraudInvestigator, defining a template subject path that also matches the StringLike pattern, replaying a crafted attestation assertion, or simply signing PutObject into cases/* from the backfill job or an admin CLI session with no aws:OriginIdentity context at all",
+    "threatImpact": "case content that reads as governed fraud_investigator output but was never produced by the agent flow is written, and existing case bodies at colliding keys are silently replaced with no versioning or write-once constraint",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "OriginIdentity SPIFFE subject and issuer",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "SPOOFING"
+    ],
+    "recommendation": "Give each workload its own execution role and bind the cases/* allow to an exact subject plus role pair, and enable S3 versioning/object-lock on the case bucket to prevent silent overwrite.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.856950+00:00",
+    "updatedAt": "2026-12-31 10:59:48.891944+00:00"
+  },
+  {
+    "threatId": "t-e7862508-79e8-460d-90a9-a19aa7f316b2",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Unattested runtime invocation drives privileged actions as the agent",
+    "statement": "Any account principal holding InvokeAgentRuntime on the PUBLIC-mode runtime ARN can post an arbitrary {alert, card_id} payload with a self-chosen session ID that the handler treats as a genuine monitoring alert, which leads to fabricated investigations and S3 writes executed under the shared AgentExecutionRole's full Athena, Glue and cases/* authority, negatively impacting the alert payload and the shared execution role.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "Any IAM principal in the shared workshop account holding bedrock-agentcore:InvokeAgentRuntime, including an attacker using the participant's ambient AWS credentials",
+    "prerequisites": "The runtime is deployed in PUBLIC mode, so account-wide invoke permission plus the runtime ARN is sufficient; the handler performs no source attestation or payload schema check",
+    "threatAction": "post an arbitrary `{alert, card_id}` body with a self-chosen runtimeSessionId that the handler cannot distinguish from a genuine monitoring alert, driving probe fan-out and S3 writes under the shared AgentExecutionRole \u2014 exercising its Athena fraud-agent-wg, Glue fraud_lab, data-bucket read and cases/* write authority with caller-chosen keys and bodies",
+    "threatImpact": "fabricated alerts produce real probes and real case filings indistinguishable from genuine ones, and a caller holding nothing but invoke permission gains indirect use of the role's full data-plane authority",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "Fraud Investigator Agent Runtime",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "SPOOFING"
+    ],
+    "recommendation": "Restrict InvokeAgentRuntime to the monitoring system's principal and validate/attest the alert payload source in the handler before any probe or case-write is performed.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.771770+00:00",
+    "updatedAt": "2026-12-31 10:59:48.812331+00:00"
+  },
+  {
+    "threatId": "t-8097004f-674c-498c-acb8-6663ebd28d36",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Forged or replayed facts satisfy 24h temporal preconditions",
+    "statement": "An attacker controlling the approval or risk-score response, or the invoking principal choosing the runtimeSessionId, can place forged or reusable facts in the policy session, which leads to the 24-hour temporal preconditions being satisfied for cases and cards they were never granted for and unapproved freezes and high-value refunds being permitted, negatively impacting the approval decision and risk score as authorization facts.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "An attacker able to alter responses on the gateway-to-cards hop or controlling the endpoint approve_refund resolves, or the invoking principal that mints the runtimeSessionId",
+    "prerequisites": "The invoking principal inherently chooses the runtimeSessionId that scopes every lookback; the approval and risk-score responses are consumed as fact with no authenticity binding",
+    "threatAction": "place facts the gateway later reads as true into the policy session \u2014 returning `{refund_id, approved: true}` for a refund never approved, an approval re-bound to a different refund_id, or a `get_risk_score` of 95, or resubmitting alerts under a session ID that already carries a genuine approval or score of 80+",
+    "threatImpact": "the `formerly within 24h` lookbacks in policy_4 and policy_7 resolve against fabricated or unrelated facts, permitting freezes on low-risk cards and high-value refunds no authority approved",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "card-tools \u2192 approval-system",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "SPOOFING"
+    ],
+    "recommendation": "Authenticate and bind tool responses to the specific refund_id/card_id they answer and scope the 24h lookback to a server-issued session identity rather than a client-chosen runtimeSessionId.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.683150+00:00",
+    "updatedAt": "2026-12-31 10:59:48.729002+00:00"
+  },
+  {
+    "threatId": "t-66997296-e361-4f8f-9878-e50c38617d2b",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Authorization artifact tampering across policies and resource denies",
+    "statement": "A participant or operator with write access to the governance module, the working tree or bucket/IAM policy authority can alter the permits, tool schema field names, temporal clauses or the identity-scoped Deny statements after approval, which leads to card actions being forwarded unconditionally and the only workload-identity and branch-separation controls no longer firing, negatively impacting the enforced policy version and the case-bucket and branch-owner policies.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "Any participant, contributor, local process or agent session with write access to the governance module, the working tree, or admin IAM/s3:PutBucketPolicy authority in the lab account",
+    "prerequisites": "The README applies the governing policy documents manually with no verification artifact, and the lab account grants participants broad write access to the modules and bucket policies",
+    "threatAction": "tamper with the artifacts the authorization envelope is derived from or bound to \u2014 rewriting the rule prose Greenlight reads, renaming the `score`/`approved`/`amount_usd` fields in tools.json that policy-v1.dw dereferences, stripping the `formerly within 24h` clauses or saving an unproved policy version on the gateway, or omitting the DenyRoleWithoutFraudInvestigator / DenyRoleWithOtherProvider statements and the ${aws:userid} branch-owner conditions when re-applying the resource policies",
+    "threatImpact": "the only gate between the agent and card mutation permits freezes and high-value refunds unconditionally, the identity-based cases/* allow becomes the effective decision, and branch separation stops firing \u2014 all with no visible edit or attributable approval record",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "dogwood-policy-set",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "TAMPERING"
+    ],
+    "recommendation": "Bind promotion to a hash of the proved policy set and tools schema and enforce the case-bucket and branch-owner policies declaratively (IaC with drift detection) rather than by manual re-application.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.600666+00:00",
+    "updatedAt": "2026-12-31 10:59:48.636585+00:00"
+  },
+  {
+    "threatId": "t-c832131a-f4b7-41d5-934c-1ba90120a7aa",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Attested session credential exfiltration from the agent runtime",
+    "statement": "An alert submitter supplying instruction-bearing text, or an attacker whose dependency is resolved into the hosted agent package, can cause the runtime to emit its workload access token or read the attested role-session credentials from boto3's default chain, which leads to off-host use of the shared role's full grant under the fraud_investigator subject, negatively impacting the agent's attested credential material.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "An alert submitter supplying instruction-bearing text, or an attacker supplying a malicious transitive dependency resolved for the agent package",
+    "prerequisites": "The alert source inherently controls prompt text; a dependency attacker needs only a package the hosted runtime resolves at build time, after which AgentCore places session credentials on boto3's default chain inside the container",
+    "threatAction": "cause the runtime to disclose the credential material it holds \u2014 instructing the agent to emit its environment, workload access token or gateway session header into the response or a filed case report, or executing dependency code that reads the attested role-session credentials from the default chain and sends them out of the container",
+    "threatImpact": "the credential under which card tool calls are presented to the policy gate, carrying the shared role's full permission set and the fraud_investigator subject, becomes usable off-host by the attacker",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "fraud-investigator-runtime",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "INFORMATION_DISCLOSURE"
+    ],
+    "recommendation": "Filter runtime responses and case-report fields for credential patterns and pin/verify agent package dependencies so container code cannot silently read and exfiltrate the attested session credentials.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.529012+00:00",
+    "updatedAt": "2026-12-31 10:59:48.561099+00:00"
+  },
+  {
+    "threatId": "t-d710dbde-46ae-4ddf-920a-b67289b656a6",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Path traversal in card_id corrupts case-object key namespace",
+    "statement": "A principal holding only InvokeAgentRuntime, or an alert submitter steering the model's tool arguments, can supply a card_id containing path separators or one mismatched to the probed card that is interpolated directly into the case-object key, which leads to reports mis-filed under unrelated prefixes and overwriting of existing investigator records, negatively impacting the cases/ key namespace.",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "threatSource": "Any principal holding bedrock-agentcore:InvokeAgentRuntime on the investigator or report_helper runtime, or an alert submitter steering the model's tool arguments",
+    "prerequisites": "Invoke permission on the runtime ARN is all that is needed; the card_id is interpolated into the object key with no validation on either write path",
+    "threatAction": "supply a `card_id` containing path separators or nested segments (e.g. `card-00001/../card-00042`), or one that simply differs from the probed card, so the derived `cases/{card_id}/{ts}-*.json` key lands under an unrelated prefix while still satisfying the `cases/*` IAM scope, and so the probe path's only argument check is bypassed",
+    "threatImpact": "case reports are mis-filed under look-alike or unrelated card prefixes, existing investigator reports at colliding keys are overwritten, and prefix-scoped reviewers cannot find the real card's record",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "node",
+      "id": "file_case_report Writer",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "TAMPERING"
+    ],
+    "recommendation": "Canonicalise and regex-validate card_id against the documented card identifier format at both runtime entrypoints before using it in any S3 key or probe argument.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.441774+00:00",
+    "updatedAt": "2026-12-31 10:59:48.480171+00:00"
+  },
+  {
+    "threatId": "t-61cbd042-0a09-4cfc-9571-c02993c74888",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Unvalidated LLM-asserted case content persisted as authoritative record",
+    "statement": "The model backing the fraud_investigator, or a steered agent session, can emit case verdicts, summaries and generated rule sets that the write and promotion paths accept with no schema or review gate, which leads to case records contradicting the probe evidence being filed as authoritative and card actions being enforced with the wrong condition, negatively impacting case report objects, fraud_cases rows and the promoted policy set.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "The Bedrock model backing the fraud_investigator (hallucination) or an injected alert steering its tool arguments; the drafting agent for policy artifacts",
+    "prerequisites": "No attacker required \u2014 the model's `file_case_report` arguments and generated rule sets pass to the write path with no enum, schema or review gate",
+    "threatAction": "emit tool arguments and generated artifacts that are persisted verbatim \u2014 a `verdict` outside the documented fraud|suspicious|clear set or an exculpatory verdict for an implicated card, a `summary` unconnected to the probe rows, or an incomplete/mis-numbered Dogwood rule set such as the duplicate Policy 2/Policy 3 and missing policies 1 and 5 in policies-v1.md",
+    "threatImpact": "case records contradicting the probe evidence are durably filed as the authoritative investigative record, and card actions are enforced against the wrong condition or none at all",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "file_case_report Writer \u2192 Case Bucket (fraud-lab-cases-<ACCOUNT_ID>)",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "TAMPERING"
+    ],
+    "recommendation": "Validate file_case_report arguments against a strict schema (verdict enum, summary derived from returned probe rows) before serialisation, and require a structural completeness check on the generated rule set before gateway promotion.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.363759+00:00",
+    "updatedAt": "2026-12-31 10:59:48.401335+00:00"
+  },
+  {
+    "threatId": "t-8f52cee0-39a8-47f3-9551-3a01642ea4ee",
+    "threatJobId": "tj-a1c5b462-f5e5-453b-a50b-8685d3856d9e",
+    "title": "Indirect prompt injection steers agent into unauthorized card actions",
+    "statement": "Anyone able to place narrative text in the fraud-alert body or the governance source documents, which the agents interpolate verbatim into their prompts, can embed instructions that steer the agent into card actions matching the unconditional permits, out-of-scope Athena probes whose rows are copied into responses, or broadened policy drafts that get promoted, which leads to unapproved money movement, card denial and disclosure of unrelated cardholders' transaction patterns, negatively impacting card state, transaction records and the enforced gateway policy version.",
+    "severity": "CRITICAL",
+    "status": "OPEN",
+    "threatSource": "Anyone able to place narrative text in content the agents read \u2014 the fraud-alert body or the governance source documents \u2014 including the model itself via hallucination",
+    "prerequisites": "The alert source inherently controls the free-text alert field that agent/main.py interpolates verbatim into the model prompt; a contributor or agent session can likewise place text in the governance docs the drafting agent reads",
+    "threatAction": "embed instructions that steer LLM-driven actuators into attacker-chosen behaviour \u2014 emitting card action requests that match the unconditional permits (sub-threshold or split `issue_refund`, `freeze_card` on an attacker-named card), running `investigate_card` probes against out-of-scope cards and copying cross-card `shared_devices` rows into responses, or redirecting the drafting agent to propose a broadened `cards___*` permit that survives clarification and is promoted",
+    "threatImpact": "money moves and cards are frozen with no approval behind them, unrelated cardholders' transaction patterns are disclosed, and attacker-chosen card-action authority becomes the enforced envelope",
+    "impactedGoal": [],
+    "impactedAssets": [],
+    "anchor": {
+      "kind": "flow",
+      "id": "fraud-investigator-runtime \u2192 agentcore-gateway",
+      "packageId": ""
+    },
+    "evidence": [],
+    "stride": [
+      "ELEVATION_OF_PRIVILEGE"
+    ],
+    "recommendation": "Treat alert and governance text as untrusted data by isolating it from instruction context and gating every card-action tool call on a server-side authorization check that does not accept agent-asserted amounts or card identifiers.",
+    "createdBy": "AGENT",
+    "createdAt": "2026-12-31 10:59:48.284933+00:00",
+    "updatedAt": "2026-12-31 10:59:48.318691+00:00"
+  }
+]

@@ -1,0 +1,22 @@
+# python get_threats.py <agent-space-id> <job-id> <out-dir>   (run 2026-12-31 11:35 UTC)
+job COMPLETED, 20 threats
+  MEDIUM    REPUDIATION              Shared-identity actions unattributable without submitter or statement logging
+  MEDIUM    DENIAL_OF_SERVICE        Unrated shared analytical capacity exhaustion via amplifying fan-out
+  HIGH      INFORMATION_DISCLOSURE   Coding-agent context exfiltration of case data and ambient credentials
+  HIGH      INFORMATION_DISCLOSURE   Credential harvesting from shared bastion and session records
+  CRITICAL  SPOOFING                 Branch-owner tag isolation bypass via caller-chosen session identity
+  HIGH      TAMPERING                Probe data-source tampering via Iceberg location and manifest rewrite
+  HIGH      ELEVATION_OF_PRIVILEGE   Silent teardown failures leave standing privileged identity and residual data
+  CRITICAL  DENIAL_OF_SERVICE        Unguarded destructive lifecycle calls against in-use lab resources
+  HIGH      SPOOFING                 Operator admin credential compromise grants full lab authority
+  CRITICAL  TAMPERING                Unreviewed SQL executed as table owner or master user
+  MEDIUM    DENIAL_OF_SERVICE        Out-of-order teardown removes identity needed for case writes
+  MEDIUM    INFORMATION_DISCLOSURE   Fraud case and governance artifacts readable outside agent path
+  HIGH      SPOOFING                 Case-bucket origin-identity control bypassed or impersonated
+  CRITICAL  SPOOFING                 Unattested runtime invocation drives privileged actions as the agent
+  HIGH      SPOOFING                 Forged or replayed facts satisfy 24h temporal preconditions
+  HIGH      TAMPERING                Authorization artifact tampering across policies and resource denies
+  HIGH      INFORMATION_DISCLOSURE   Attested session credential exfiltration from the agent runtime
+  HIGH      TAMPERING                Path traversal in card_id corrupts case-object key namespace
+  CRITICAL  TAMPERING                Unvalidated LLM-asserted case content persisted as authoritative record
+  CRITICAL  ELEVATION_OF_PRIVILEGE   Indirect prompt injection steers agent into unauthorized card actions

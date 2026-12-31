@@ -1,0 +1,116 @@
+# aws codebuild batch-get-builds + aws logs get-log-events, project wscon-install-gate (us-east-1), read 2026-12-31 11:42 UTC
+bad	FAILED	2026-12-31T17:31:11.593000+07:00	2026-12-31T17:32:22.678000+07:00
+good	SUCCEEDED	2026-12-31T17:31:05.278000+07:00	2026-12-31T17:31:44.700000+07:00
+
+== log stream 60c4fc92-fa03-4b81-97af-ec500b42ca5d
+[Container] 2026/12/31 10:31:16.660284 Running on CodeBuild On-demand
+[Container] 2026/12/31 10:31:16.660294 Waiting for agent ping
+[Container] 2026/12/31 10:31:16.861986 Waiting for DOWNLOAD_SOURCE
+[Container] 2026/12/31 10:31:18.915921 Phase is DOWNLOAD_SOURCE
+[Container] 2026/12/31 10:31:18.916964 CODEBUILD_SRC_DIR=/codebuild/output/src223896291/src
+[Container] 2026/12/31 10:31:18.917342 YAML location is /codebuild/output/src223896291/src/buildspec.yml
+[Container] 2026/12/31 10:31:18.918795 Setting HTTP client timeout to higher timeout for S3 source
+[Container] 2026/12/31 10:31:18.918871 Processing environment variables
+[Container] 2026/12/31 10:31:19.142337 No runtime version selected in buildspec.
+[Container] 2026/12/31 10:31:19.156267 Moving to directory /codebuild/output/src223896291/src
+[Container] 2026/12/31 10:31:19.156286 Cache is not defined in the buildspec
+[Container] 2026/12/31 10:31:19.157703 Skip cache due to: no paths specified to be cached
+[Container] 2026/12/31 10:31:19.157932 Registering with agent
+[Container] 2026/12/31 10:31:19.158375 Phases found in YAML: 2
+[Container] 2026/12/31 10:31:19.158382  INSTALL: 2 commands
+[Container] 2026/12/31 10:31:19.158386  BUILD: 2 commands
+[Container] 2026/12/31 10:31:19.158633 Phase complete: DOWNLOAD_SOURCE State: SUCCEEDED
+[Container] 2026/12/31 10:31:19.158640 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:19.189905 Entering phase INSTALL
+[Container] 2026/12/31 10:31:19.190691 Running command pip install --quiet aws-continuum-supply-chain-firewall==1.0.2
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[Container] 2026/12/31 10:31:52.374786 Running command cscf --version
+cscf 1.0.2
+[Container] 2026/12/31 10:31:52.406059 Phase complete: INSTALL State: SUCCEEDED
+[Container] 2026/12/31 10:31:52.406073 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:52.444301 Entering phase PRE_BUILD
+[Container] 2026/12/31 10:31:52.446969 Phase complete: PRE_BUILD State: SUCCEEDED
+[Container] 2026/12/31 10:31:52.446979 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:52.479403 Entering phase BUILD
+[Container] 2026/12/31 10:31:52.480174 Running command cd "$APP_DIR"
+[Container] 2026/12/31 10:31:52.485968 Running command start=$(date +%s); cscf npm ci --no-audit --no-fund; rc=$?; echo "cscf exit=$rc in $(( $(date +%s) - start ))s"; exit $rc
+ WARN BLOCK pkg:npm/left-pad@1.3.0 — denied by the verdict service: POLICY_RULE_MATCHED (decision a6c448b998c14160bd50ffbbfbcfcd33)
+npm error code E403
+npm error 403 403 Forbidden - GET https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz
+npm error 403 In most cases, you or one of your dependencies are requesting a package version that is forbidden by your security policy, or on a server you do not have access to.
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-31T10_32_05_479Z-debug-0.log
+cscf: ⛔ blocked 1 package(s):
+    • pkg:npm/left-pad@1.3.0 — denied by the verdict service: POLICY_RULE_MATCHED (decision a6c448b998c14160bd50ffbbfbcfcd33)
+cscf exit=1 in 30s
+[Container] 2026/12/31 10:32:22.288019 Command did not exit successfully start=$(date +%s); cscf npm ci --no-audit --no-fund; rc=$?; echo "cscf exit=$rc in $(( $(date +%s) - start ))s"; exit $rc exit status 1
+[Container] 2026/12/31 10:32:22.292002 Phase complete: BUILD State: FAILED
+[Container] 2026/12/31 10:32:22.292015 Phase context status code: COMMAND_EXECUTION_ERROR Message: Error while executing command: start=$(date +%s); cscf npm ci --no-audit --no-fund; rc=$?; echo "cscf exit=$rc in $(( $(date +%s) - start ))s"; exit $rc. Reason: exit status 1
+[Container] 2026/12/31 10:32:22.327448 Entering phase POST_BUILD
+[Container] 2026/12/31 10:32:22.330201 Phase complete: POST_BUILD State: SUCCEEDED
+[Container] 2026/12/31 10:32:22.330213 Phase context status code:  Message: 
+[Container] 2026/12/31 10:32:22.369590 Set report auto-discover timeout to 5 seconds
+[Container] 2026/12/31 10:32:22.369621 Expanding base directory path:  .
+[Container] 2026/12/31 10:32:22.370507 Assembling file list
+[Container] 2026/12/31 10:32:22.370516 Expanding .
+[Container] 2026/12/31 10:32:22.371654 Expanding file paths for base directory .
+[Container] 2026/12/31 10:32:22.371662 Assembling file list
+[Container] 2026/12/31 10:32:22.371687 Expanding **/*
+[Container] 2026/12/31 10:32:22.372807 No matching auto-discover report paths found
+[Container] 2026/12/31 10:32:22.372818 Report auto-discover file discovery took 0.003228 seconds
+[Container] 2026/12/31 10:32:22.372887 Phase complete: UPLOAD_ARTIFACTS State: SUCCEEDED
+[Container] 2026/12/31 10:32:22.372892 Phase context status code:  Message: 
+
+== log stream 15ab151e-84ad-44db-a18d-0ba71f13c710
+[Container] 2026/12/31 10:31:09.703430 Running on CodeBuild On-demand
+[Container] 2026/12/31 10:31:09.703439 Waiting for agent ping
+[Container] 2026/12/31 10:31:09.905360 Waiting for DOWNLOAD_SOURCE
+[Container] 2026/12/31 10:31:10.953550 Phase is DOWNLOAD_SOURCE
+[Container] 2026/12/31 10:31:10.954491 CODEBUILD_SRC_DIR=/codebuild/output/src3599683563/src
+[Container] 2026/12/31 10:31:10.954891 YAML location is /codebuild/output/src3599683563/src/buildspec.yml
+[Container] 2026/12/31 10:31:10.956212 Setting HTTP client timeout to higher timeout for S3 source
+[Container] 2026/12/31 10:31:10.956284 Processing environment variables
+[Container] 2026/12/31 10:31:11.058648 No runtime version selected in buildspec.
+[Container] 2026/12/31 10:31:11.069323 Moving to directory /codebuild/output/src3599683563/src
+[Container] 2026/12/31 10:31:11.069342 Cache is not defined in the buildspec
+[Container] 2026/12/31 10:31:11.070702 Skip cache due to: no paths specified to be cached
+[Container] 2026/12/31 10:31:11.070913 Registering with agent
+[Container] 2026/12/31 10:31:11.071205 Phases found in YAML: 2
+[Container] 2026/12/31 10:31:11.071212  INSTALL: 2 commands
+[Container] 2026/12/31 10:31:11.071232  BUILD: 2 commands
+[Container] 2026/12/31 10:31:11.071432 Phase complete: DOWNLOAD_SOURCE State: SUCCEEDED
+[Container] 2026/12/31 10:31:11.071449 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:11.112350 Entering phase INSTALL
+[Container] 2026/12/31 10:31:11.113051 Running command pip install --quiet aws-continuum-supply-chain-firewall==1.0.2
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[Container] 2026/12/31 10:31:28.205117 Running command cscf --version
+cscf 1.0.2
+[Container] 2026/12/31 10:31:28.232111 Phase complete: INSTALL State: SUCCEEDED
+[Container] 2026/12/31 10:31:28.232122 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:28.274855 Entering phase PRE_BUILD
+[Container] 2026/12/31 10:31:28.276455 Phase complete: PRE_BUILD State: SUCCEEDED
+[Container] 2026/12/31 10:31:28.276463 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:28.317020 Entering phase BUILD
+[Container] 2026/12/31 10:31:28.317636 Running command cd "$APP_DIR"
+[Container] 2026/12/31 10:31:28.321052 Running command start=$(date +%s); cscf npm ci --no-audit --no-fund; rc=$?; echo "cscf exit=$rc in $(( $(date +%s) - start ))s"; exit $rc
+added 72 packages in 9s
+cscf exit=0 in 16s
+[Container] 2026/12/31 10:31:44.283736 Phase complete: BUILD State: SUCCEEDED
+[Container] 2026/12/31 10:31:44.283805 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:44.324916 Entering phase POST_BUILD
+[Container] 2026/12/31 10:31:44.327322 Phase complete: POST_BUILD State: SUCCEEDED
+[Container] 2026/12/31 10:31:44.327332 Phase context status code:  Message: 
+[Container] 2026/12/31 10:31:44.380082 Set report auto-discover timeout to 5 seconds
+[Container] 2026/12/31 10:31:44.380151 Expanding base directory path:  .
+[Container] 2026/12/31 10:31:44.380963 Assembling file list
+[Container] 2026/12/31 10:31:44.380971 Expanding .
+[Container] 2026/12/31 10:31:44.382241 Expanding file paths for base directory .
+[Container] 2026/12/31 10:31:44.382247 Assembling file list
+[Container] 2026/12/31 10:31:44.382249 Expanding **/*
+[Container] 2026/12/31 10:31:44.385443 No matching auto-discover report paths found
+[Container] 2026/12/31 10:31:44.385460 Report auto-discover file discovery took 0.005377 seconds
+[Container] 2026/12/31 10:31:44.385479 Phase complete: UPLOAD_ARTIFACTS State: SUCCEEDED
+[Container] 2026/12/31 10:31:44.385483 Phase context status code:  Message: 

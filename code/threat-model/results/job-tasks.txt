@@ -1,0 +1,60 @@
+# python watch_job.py <agent-space-id> <job-id> --once   (run 2026-12-31 11:25 UTC, after the job finished)
+18:25:44 COMPLETED   tasks=58  running=0   task-hours~1.63 (list $81.66)
+   COMPLETED       124s  Posture coder-role-branch-access
+   COMPLETED        33s  Narration governed-fraud-agent/report-helper-runtime
+   COMPLETED       130s  Posture ci-branch-migration
+   COMPLETED       103s  Trace Threats agent-code-tool-chain
+   COMPLETED        29s  scope_resolver
+   COMPLETED         2s  document_ingestor
+   COMPLETED        96s  Trace Threats report-helper-denied-write
+   COMPLETED         1s  prescan
+   COMPLETED       112s  Setup Testing Environment
+   COMPLETED         1s  architecture_merge
+   COMPLETED        60s  Trace Threats backfill-shared-role-write
+   COMPLETED       120s  Posture lab-dataset-load
+   COMPLETED       106s  Posture backfill-shared-role-write
+   COMPLETED       148s  document_analyzer
+   COMPLETED       198s  Posture card-action-policy-gate
+   COMPLETED        19s  Decomposition governed-fraud-agent/agent-identity
+   COMPLETED       162s  Threats Summarizer batch 2/4
+   COMPLETED        14s  topology_overview
+   COMPLETED       111s  Trace Threats alert-to-case-report
+   COMPLETED        99s  Posture operator-parent-schema-setup
+   COMPLETED       201s  Threats Summarizer round 2 batch 1/2
+   COMPLETED        38s  Narration governed-fraud-agent/athena-duckdb
+   COMPLETED       286s  Threats Summarizer batch 3/4
+   COMPLETED         6s  Decomposition governed-fraud-agent/cleanup
+   COMPLETED        42s  Narration governed-fraud-agent/fraud-agent-runtime
+   COMPLETED       189s  Posture alert-to-case-report
+   COMPLETED       105s  Trace Threats workshop-teardown
+   COMPLETED        95s  Trace Threats coder-role-branch-access
+   COMPLETED       198s  Posture spiffe-attestation-attribution
+   COMPLETED         1s  Logging Infrastructure Setup
+   COMPLETED        30s  Narration governed-fraud-agent/aurora-branching
+   COMPLETED       155s  Posture report-helper-denied-write
+   COMPLETED       155s  Posture agent-code-tool-chain
+   COMPLETED       252s  Threats Summarizer batch 1/4
+   COMPLETED        67s  Posture operator-case-bucket-bypass
+   COMPLETED       183s  trace_identify
+   COMPLETED       262s  system_context
+   COMPLETED         7s  Decomposition governed-fraud-agent/aurora-branching
+   COMPLETED       114s  Threats Summarizer round 2 batch 2/2
+   COMPLETED       595s  threats_summarizer
+   COMPLETED        22s  Threats Summarizer merge cluster 2/2
+   COMPLETED         1s  S3 Source Access Validation
+   COMPLETED        29s  Narration governed-fraud-agent/cleanup
+   COMPLETED        27s  topology_detector
+   COMPLETED       129s  Posture workshop-teardown
+   COMPLETED       113s  Trace Threats spiffe-attestation-attribution
+   COMPLETED        94s  Trace Threats operator-parent-schema-setup
+   COMPLETED        20s  Threats Summarizer merge cluster 1/2
+   COMPLETED        37s  Narration governed-fraud-agent/fraud-governance
+   COMPLETED       105s  Trace Threats ci-branch-migration
+   COMPLETED       122s  Trace Threats card-action-policy-gate
+   COMPLETED        12s  Decomposition governed-fraud-agent/athena-duckdb
+   COMPLETED       115s  Trace Threats greenlight-policy-authoring
+   COMPLETED        92s  Trace Threats lab-dataset-load
+   COMPLETED        66s  Trace Threats operator-case-bucket-bypass
+   COMPLETED        22s  posture_prioritizer
+   COMPLETED       148s  Posture greenlight-policy-authoring
+   COMPLETED        75s  Threats Summarizer batch 4/4

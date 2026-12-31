@@ -1,0 +1,22 @@
+# aws continuum list-package-decisions (us-east-1), read 2026-12-31 11:27 UTC, grouped by minute (UTC).
+# Every evaluation the first part of this run made, before the re-run in decisions-with-policy.txt.
+# total: 526 decisions
+
+2026-12-31 10:12     1 decisions  denied: -
+2026-12-31 10:13    23 decisions  denied: pkg:npm/flatmap-stream@0.1.1, pkg:npm/postmark-mcp@1.0.16, pkg:pypi/requessts@1.0.0
+2026-12-31 10:14     1 decisions  denied: -
+2026-12-31 10:15    31 decisions  denied: pkg:npm/flatmap-stream@0.1.1, pkg:npm/left-pad@1.3.0, pkg:npm/node-ipc@12.0.1, pkg:npm/postmark-mcp@1.0.16, pkg:pypi/requessts@1.0.0
+2026-12-31 10:17    78 decisions  denied: pkg:npm/left-pad@1.3.0
+2026-12-31 10:18    84 decisions  denied: -
+2026-12-31 10:19     1 decisions  denied: pkg:npm/%40modelcontextprotocol/server-everything@2.5.1
+2026-12-31 10:20    84 decisions  denied: pkg:npm/%40modelcontextprotocol/server-everything@2.5.1
+2026-12-31 10:31    67 decisions  denied: -
+2026-12-31 10:32   152 decisions  denied: pkg:npm/%40modelcontextprotocol/server-everything@2.5.1, pkg:npm/left-pad@1.3.0
+2026-12-31 10:34     4 decisions  denied: pkg:npm/%40modelcontextprotocol/server-everything@2.5.1, pkg:npm/left-pad@1.3.0
+
+ALLOW NO_DENY_MATCH        501
+ALLOW POLICY_RULE_MATCHED  8
+DENY  MALICIOUS_PACKAGE    7
+DENY  POLICY_RULE_MATCHED  10
+
+server-side evaluatedAt->completedAt: median 16 ms, p95 65 ms, max 111 ms
