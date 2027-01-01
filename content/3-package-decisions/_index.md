@@ -68,6 +68,11 @@ pkg:npm/node-ipc@12.0.1                                  DENY      DENY     MALI
 
 The other 23 rows were all `ALLOW ALLOW NO_DENY_MATCH`. The exit code was 1, because four packages would be blocked.
 
+The console lists the same decisions. In this later run with only the baseline on, `log4j-core@2.14.1` and `lodash@4.17.15` are allowed and `node-ipc@12.0.1` is blocked as a known malicious package:
+
+![Continuum Decisions tab listing allowed and blocked packages](/images/3/console-decisions-all.jpg)
+*AWS Continuum console, us-east-1, 31 Dec 2026 (times in UTC+7). Account name and ID redacted.*
+
 | Package | Why it's in the set | Decision |
 |---|---|---|
 | lodash 4.17.21, express 4.21.2, cross-env 7.0.3, event-stream 4.0.1, requests 2.32.3, colorama 0.4.6, boto3 1.35.0, jellyfish 1.1.0 | well-known | ALLOW |
@@ -125,9 +130,17 @@ Three things here I didn't expect:
 
 The typosquat names that never reached a malicious-packages feed (colourama, jeilyfish, torchtriton) were allowed. Those packages were removed from PyPI years ago, so in practice the registry would return a 404, but Continuum doesn't add anything here.
 
+Filtered on **Blocked**, the console shows both reasons side by side: `Known malicious package` from the baseline and `Matched your custom policy` for `left-pad` and the MCP server package while my policy was on:
+
+![Continuum Decisions filtered to Blocked: 27 decisions](/images/3/console-decisions-blocked.jpg)
+*27 blocked decisions across all runs on 31 Dec 2026.*
+
 ### 3.4 What it cost
 
 A package evaluation is $0.0004 (25,000 evaluations per Continuum inference unit at $10), and new supply chain customers get a 30-day free trial per account. `list-package-decisions` is the meter you can read yourself. This part made 116 evaluations (56 in the first runs, then the two runs of 30 above), which is $0.05 at list price. The whole workshop made **586 evaluations, $0.23 at list price**. A 72-package `npm install` (part 4) is $0.03.
+
+![Continuum Overview: 586 installs checked, 27 blocked, 15 audit](/images/3/console-overview.jpg)
+*The Overview page counts the same 586 evaluations: 27 blocked, 15 that audit mode would have blocked.*
 
 Decisions can't be deleted. They expire after 45 days.
 
